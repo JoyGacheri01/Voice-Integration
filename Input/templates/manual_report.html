@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GBV Incident Report - Manual Input</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6a89cc 0%, #4a69bd 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5f27cd 0%, #341f97 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .confidential-banner {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 2px solid #ffc107;
+        }
+
+        .progress-container {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5f27cd 0%, #341f97 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .emergency-box {
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .emergency-box h3 {
+            color: #721c24;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .emergency-box p {
+            color: #721c24;
+            font-size: 1.1em;
+            margin: 8px 0;
+        }
+
+        .support-box {
+            background: #d1ecf1;
+            border: 2px solid #bee5eb;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+
+        .support-box h3 {
+            color: #0c5460;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .support-box p {
+            color: #0c5460;
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+
+        .info-box {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #5f27cd;
+        }
+
+        .info-box h3 {
+            color: #5f27cd;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .info-box li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #dee2e6;
+        }
+
+        .form-section h3 {
+            color: #5f27cd;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #5f27cd;
+            box-shadow: 0 0 0 3px rgba(95, 39, 205, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group .help-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 18px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-save {
+            background: #5f27cd;
+            color: white;
+            font-size: 1.3em;
+        }
+
+        .btn-save:hover:not(:disabled) {
+            background: #341f97;
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(95, 39, 205, 0.4);
+        }
+
+        .btn-submit {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn-pause {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-pause:hover:not(:disabled) {
+            background: #7f8c8d;
+            transform: scale(1.05);
+        }
+
+        .field-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .field-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #dee2e6;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .field-item.completed {
+            background: #e8f5e9;
+            border-left-color: #4CAF50;
+        }
+
+        .field-item.current {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+            box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
+        }
+
+        .field-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .field-status {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .completion-message {
+            background: #e8f5e9;
+            border: 2px solid #4CAF50;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .completion-message h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .completion-message p {
+            color: #2e7d32;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ GBV Incident Report</h1>
+            <p>Your safety and privacy are our highest priority.<br>Fill out the form below at your own pace.</p>
+        </div>
+
+        <div class="confidential-banner">
+            🔒 This report is confidential and secure
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%;">
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="emergency-box">
+                <h3>⚠️ In Immediate Danger?</h3>
+                <p><strong>Call Emergency Services: 911</strong></p>
+                <p>National GBV Hotline: 1-800-799-7233</p>
+            </div>
+
+            <div class="support-box">
+                <h3>💙 Support Resources Available</h3>
+                <p><strong>Counseling:</strong> Free confidential counseling services</p>
+                <p><strong>Shelter:</strong> Safe accommodation if needed</p>
+                <p><strong>Legal Aid:</strong> Legal assistance and advocacy</p>
+                <p><strong>Medical Care:</strong> Immediate medical attention</p>
+            </div>
+
+            <div class="info-box">
+                <h3>💡 How This Works:</h3>
+                <ul>
+                    <li>Fill out the form at your own pace</li>
+                    <li>You can save your progress and return anytime</li>
+                    <li>All information is encrypted and secure</li>
+                    <li>You control what you share</li>
+                    <li>Skip any questions that feel too difficult</li>
+                </ul>
+            </div>
+
+            <form id="reportForm">
+                <div class="form-section">
+                    <h3>📝 Basic Information</h3>
+
+                    <div class="form-group">
+                        <label for="is_anonymous">Would you like to remain anonymous?</label>
+                        <select id="is_anonymous" name="is_anonymous">
+                            <option value="">Select an option</option>
+                            <option value="yes">Yes, remain anonymous</option>
+                            <option value="no">No, I can provide contact information</option>
+                        </select>
+                        <div class="help-text">All reports are confidential regardless of this choice.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incident_type">Type of Incident *</label>
+                        <select id="incident_type" name="incident_type">
+                            <option value="">Select incident type</option>
+                            <option value="physical">Physical Violence</option>
+                            <option value="sexual">Sexual Violence</option>
+                            <option value="emotional">Emotional/Psychological Abuse</option>
+                            <option value="economic">Economic Abuse</option>
+                            <option value="harassment">Harassment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incident_date">Date of Incident</label>
+                        <input type="date" id="incident_date" name="incident_date">
+                        <div class="help-text">Leave blank if unknown or prefer not to specify.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incident_time">Time of Incident</label>
+                        <input type="time" id="incident_time" name="incident_time">
+                        <div class="help-text">Approximate time if not exact.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incident_location">Location of Incident</label>
+                        <textarea id="incident_location" name="incident_location" placeholder="Where did this happen? Be as specific or general as you feel comfortable."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📖 Incident Description</h3>
+
+                    <div class="form-group">
+                        <label for="incident_description">What Happened? *</label>
+                        <textarea id="incident_description" name="incident_description" placeholder="Please describe the incident in as much or as little detail as you're comfortable sharing. Take your time."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>👤 Survivor Information</h3>
+
+                    <div class="form-group">
+                        <label for="survivor_age_range">Survivor Age Range</label>
+                        <select id="survivor_age_range" name="survivor_age_range">
+                            <option value="">Select age range</option>
+                            <option value="child">Child (under 13)</option>
+                            <option value="teenager">Teenager (13-19)</option>
+                            <option value="young_adult">Young Adult (20-29)</option>
+                            <option value="adult">Adult (30-64)</option>
+                            <option value="elderly">Elderly (65+)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="survivor_gender">Survivor Gender Identity</label>
+                        <input type="text" id="survivor_gender" name="survivor_gender" placeholder="e.g., Female, Male, Non-binary, etc.">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🔍 Additional Details</h3>
+
+                    <div class="form-group">
+                        <label for="perpetrator_description">Perpetrator Information</label>
+                        <textarea id="perpetrator_description" name="perpetrator_description" placeholder="If known: relationship to survivor, approximate age, physical description, etc. Leave blank if unknown."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="witnesses_present">Were there any witnesses?</label>
+                        <textarea id="witnesses_present" name="witnesses_present" placeholder="Describe who was present, or say 'none' if no one else was there."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🚨 Current Situation</h3>
+
+                    <div class="form-group">
+                        <label for="immediate_safety_concern">Current Safety Status *</label>
+                        <textarea id="immediate_safety_concern" name="immediate_safety_concern" placeholder="Is the survivor currently safe? Are they in immediate danger? Please describe the current situation."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="medical_attention_needed">Medical Attention Needed</label>
+                        <textarea id="medical_attention_needed" name="medical_attention_needed" placeholder="Does the survivor need medical attention? For injuries, emergency contraception, or other health concerns."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="police_contacted">Have police been contacted?</label>
+                        <select id="police_contacted" name="police_contacted">
+                            <option value="">Select an option</option>
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                            <option value="unsure">Not sure</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🤝 Support & Services</h3>
+
+                    <div class="form-group">
+                        <label for="support_requested">What support or services are needed?</label>
+                        <textarea id="support_requested" name="support_requested" placeholder="Shelter, counseling, legal assistance, medical care, or other services."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="additional_information">Additional Information</label>
+                        <textarea id="additional_information" name="additional_information" placeholder="Any other information you would like to share that might be important."></textarea>
+                    </div>
+                </div>
+            </form>
+
+            <div class="controls">
+                <button class="btn-save" id="saveBtn">
+                    <span>💾</span>
+                    <span>Save Progress</span>
+                </button>
+                <button class="btn-submit" id="submitBtn">
+                    <span>📤</span>
+                    <span>Submit Report</span>
+                </button>
+                <button class="btn-pause" id="pauseBtn">
+                    <span>💾</span>
+                    <span>Save & Exit</span>
+                </button>
+            </div>
+
+            <h3 style="margin: 30px 0 15px 0; color: #5f27cd;">Report Progress:</h3>
+            <div class="field-list" id="fieldList">
+                <!-- Fields will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const reportId = {{ report.id }};
+        const fieldNames = [
+            'is_anonymous', 'incident_type', 'incident_date', 'incident_time',
+            'incident_location', 'incident_description', 'survivor_age_range',
+            'survivor_gender', 'perpetrator_description', 'witnesses_present',
+            'immediate_safety_concern', 'medical_attention_needed',
+            'police_contacted', 'support_requested', 'additional_information'
+        ];
+
+        const fieldLabels = {
+            'is_anonymous': 'Anonymous Report',
+            'incident_type': 'Type of Incident',
+            'incident_date': 'Date of Incident',
+            'incident_time': 'Time of Incident',
+            'incident_location': 'Location',
+            'incident_description': 'What Happened',
+            'survivor_age_range': 'Survivor Age Range',
+            'survivor_gender': 'Survivor Gender',
+            'perpetrator_description': 'Perpetrator Information',
+            'witnesses_present': 'Witnesses',
+            'immediate_safety_concern': 'Safety Status',
+            'medical_attention_needed': 'Medical Needs',
+            'police_contacted': 'Police Contact',
+            'support_requested': 'Support Needed',
+            'additional_information': 'Additional Information'
+        };
+
+        // DOM Elements
+        const form = document.getElementById('reportForm');
+        const saveBtn = document.getElementById('saveBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const fieldList = document.getElementById('fieldList');
+
+        // Initialize field list
+        function initializeFieldList() {
+            fieldList.innerHTML = '';
+            fieldNames.forEach(field => {
+                const fieldItem = document.createElement('div');
+                fieldItem.className = 'field-item';
+                fieldItem.id = `field-${field}`;
+                fieldItem.innerHTML = `
+                    <div class="field-name">${fieldLabels[field]}</div>
+                    <div class="field-status">⏳ Pending</div>
+                `;
+                fieldList.appendChild(fieldItem);
+            });
+        }
+
+        // Update progress bar
+        function updateProgress(percentage) {
+            progressFill.style.width = percentage + '%';
+            progressText.textContent = percentage + '%';
+        }
+
+        // Update field status
+        function updateFieldStatus(fieldName, status) {
+            const fieldElement = document.getElementById(`field-${fieldName}`);
+            if (fieldElement) {
+                const statusElement = fieldElement.querySelector('.field-status');
+
+                if (status === 'completed') {
+                    fieldElement.classList.add('completed');
+                    fieldElement.classList.remove('current');
+                    statusElement.textContent = '✓ Completed';
+                } else if (status === 'current') {
+                    fieldElement.classList.add('current');
+                    statusElement.textContent = '▶ Current';
+                }
+            }
+        }
+
+        // Save individual field
+        async function saveField(fieldName, value) {
+            try {
+                const response = await fetch(`/reports/${reportId}/save-manual-input/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        field_name: fieldName,
+                        user_response: value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    updateFieldStatus(data.field_saved, 'completed');
+                    updateProgress(data.completion);
+
+                    if (data.is_complete) {
+                        showCompletionMessage(data.completion_message);
+                        submitBtn.disabled = true;
+                        saveBtn.disabled = true;
+                    }
+                } else {
+                    alert('Error saving field: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to save field. Please try again.');
+            }
+        }
+
+        // Show completion message
+        function showCompletionMessage(message) {
+            const completionDiv = document.createElement('div');
+            completionDiv.className = 'completion-message';
+            completionDiv.innerHTML = `
+                <h3>✅ Report Submitted Successfully</h3>
+                <p>${message}</p>
+            `;
+
+            const controls = document.querySelector('.controls');
+            controls.parentNode.insertBefore(completionDiv, controls);
+        }
+
+        // Load existing progress
+        async function loadProgress() {
+            try {
+                const response = await fetch(`/reports/${reportId}/status/`);
+                const data = await response.json();
+
+                if (data.success) {
+                    updateProgress(data.completion);
+
+                    if (data.fields_completed) {
+                        data.fields_completed.forEach(field => {
+                            updateFieldStatus(field, 'completed');
+                            // Load existing values into form
+                            const element = document.getElementById(field);
+                            if (element && data[field]) {
+                                element.value = data[field];
+                            }
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading progress:', error);
+            }
+        }
+
+        // Event listeners
+        form.addEventListener('change', (e) => {
+            const fieldName = e.target.name;
+            const value = e.target.value;
+
+            if (fieldName && value.trim()) {
+                saveField(fieldName, value);
+            }
+        });
+
+        form.addEventListener('input', (e) => {
+            // Debounced save for text areas
+            if (e.target.tagName === 'TEXTAREA') {
+                clearTimeout(e.target.saveTimeout);
+                e.target.saveTimeout = setTimeout(() => {
+                    const fieldName = e.target.name;
+                    const value = e.target.value;
+
+                    if (fieldName && value.trim()) {
+                        saveField(fieldName, value);
+                    }
+                }, 1000);
+            }
+        });
+
+        saveBtn.addEventListener('click', () => {
+            alert('Progress has been saved. You can return anytime to continue.');
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            if (confirm('Are you ready to submit this report? Once submitted, it cannot be edited.')) {
+                // Force save all fields
+                const formData = new FormData(form);
+                for (let [fieldName, value] of formData.entries()) {
+                    if (value.trim()) {
+                        await saveField(fieldName, value);
+                    }
+                }
+
+                // Check if report is complete
+                try {
+                    const response = await fetch(`/reports/${reportId}/status/`);
+                    const data = await response.json();
+
+                    if (data.completion === 100) {
+                        alert('Report submitted successfully!');
+                        window.location.href = '/reports/';
+                    } else {
+                        alert('Please complete all required fields before submitting.');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            }
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (confirm('Your progress has been saved. You can return anytime to continue. Exit now?')) {
+                window.location.href = '/reports/';
+            }
+        });
+
+        // Initialize
+        initializeFieldList();
+        loadProgress();
+
+        console.log('%c🛡️ GBV Report System Ready', 'font-size: 18px; color: #5f27cd; font-weight: bold;');
+        console.log('Your privacy and safety are protected');
+    </script>
+</body>
+</html>

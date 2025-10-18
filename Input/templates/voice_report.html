@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GBV Incident Report - Voice Input</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6a89cc 0%, #4a69bd 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #5f27cd 0%, #341f97 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        .confidential-banner {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 2px solid #ffc107;
+        }
+        
+        .progress-container {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5f27cd 0%, #341f97 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .status-card {
+            background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid #5f27cd;
+        }
+        
+        .status-card.listening {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-color: #ff9800;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-card.processing {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border-color: #9c27b0;
+        }
+        
+        .status-card.completed {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-color: #4CAF50;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.02); }
+        }
+        
+        .status-icon {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+        }
+        
+        .status-text {
+            font-size: 1.4em;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .prompt-text {
+            font-size: 1.15em;
+            color: #555;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 18px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-start {
+            background: #5f27cd;
+            color: white;
+            font-size: 1.3em;
+        }
+        
+        .btn-start:hover:not(:disabled) {
+            background: #341f97;
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(95, 39, 205, 0.4);
+        }
+        
+        .btn-stop {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-stop:hover:not(:disabled) {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        .btn-repeat {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-repeat:hover:not(:disabled) {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+        
+        .btn-pause {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .transcript-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 100px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .transcript-label {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .transcript-text {
+            color: #333;
+            font-size: 1.15em;
+            line-height: 1.8;
+            font-style: italic;
+        }
+        
+        .support-box {
+            background: #d1ecf1;
+            border: 2px solid #bee5eb;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+        
+        .support-box h3 {
+            color: #0c5460;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+        
+        .support-box p {
+            color: #0c5460;
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+        
+        .emergency-box {
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        
+        .emergency-box h3 {
+            color: #721c24;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .emergency-box p {
+            color: #721c24;
+            font-size: 1.1em;
+            margin: 8px 0;
+        }
+        
+        .info-box {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #5f27cd;
+        }
+        
+        .info-box h3 {
+            color: #5f27cd;
+            margin-bottom: 10px;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            color: #555;
+        }
+        
+        .info-box li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        
+        .field-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 25px;
+        }
+        
+        .field-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #dee2e6;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .field-item.completed {
+            background: #e8f5e9;
+            border-left-color: #4CAF50;
+        }
+        
+        .field-item.current {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+            box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
+        }
+        
+        .field-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .field-status {
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ GBV Incident Report</h1>
+            <p>Your safety and privacy are our highest priority.<br>Choose how you'd like to provide your information.</p>
+        </div>
+
+        <div class="confidential-banner">
+            🔒 This report is confidential and secure
+        </div>
+
+        <!-- Input Method Selection -->
+        <div class="input-method-selection" id="inputMethodSelection" style="display: block;">
+            <div class="main-content">
+                <div class="status-card">
+                    <div class="status-icon">📝</div>
+                    <div class="status-text">Choose Your Input Method</div>
+                    <div class="prompt-text">Select how you prefer to provide your information. Both options are secure and confidential.</div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn-start" id="voiceBtn">
+                        <span>🎤</span>
+                        <span>Voice Input</span>
+                    </button>
+                    <button class="btn-start" id="manualBtn" style="background: #3498db;">
+                        <span>✍️</span>
+                        <span>Manual Text Input</span>
+                    </button>
+                </div>
+
+                <div class="info-box">
+                    <h3>💡 Input Method Options:</h3>
+                    <ul>
+                        <li><strong>Voice Input:</strong> Speak your responses naturally. The system will guide you through each question.</li>
+                        <li><strong>Manual Text Input:</strong> Type your responses directly. Fill out the form at your own pace.</li>
+                        <li>Both methods are equally secure and confidential.</li>
+                        <li>You can change your mind and switch methods anytime.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Input Interface -->
+        <div id="voiceInterface" style="display: none;">
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%;">
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="emergency-box">
+                <h3>⚠️ In Immediate Danger?</h3>
+                <p><strong>Call Emergency Services: 911</strong></p>
+                <p>National GBV Hotline: 1-800-799-7233</p>
+            </div>
+            
+            <div class="status-card" id="statusCard">
+                <div class="status-icon" id="statusIcon">🎤</div>
+                <div class="status-text" id="statusText">Ready when you are</div>
+                <div class="prompt-text" id="promptText">Click "Start" when you feel comfortable to begin. Take all the time you need.</div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn-start" id="startBtn">
+                    <span>🎤</span>
+                    <span>Start</span>
+                </button>
+                <button class="btn-stop" id="stopBtn" disabled>
+                    <span>⏹️</span>
+                    <span>Stop</span>
+                </button>
+                <button class="btn-repeat" id="repeatBtn" disabled>
+                    <span>🔄</span>
+                    <span>Repeat Question</span>
+                </button>
+                <button class="btn-pause" id="pauseBtn">
+                    <span>💾</span>
+                    <span>Save & Exit</span>
+                </button>
+            </div>
+            
+            <div class="transcript-box">
+                <div class="transcript-label">Your Response:</div>
+                <div class="transcript-text" id="transcriptText">Waiting...</div>
+            </div>
+            
+            <div class="support-box">
+                <h3>💙 Support Resources Available</h3>
+                <p><strong>Counseling:</strong> Free confidential counseling services</p>
+                <p><strong>Shelter:</strong> Safe accommodation if needed</p>
+                <p><strong>Legal Aid:</strong> Legal assistance and advocacy</p>
+                <p><strong>Medical Care:</strong> Immediate medical attention</p>
+            </div>
+            
+            <div class="info-box">
+                <h3>💡 How This Works:</h3>
+                <ul>
+                    <li>I will ask you questions one at a time</li>
+                    <li>Speak your answers clearly when you're ready</li>
+                    <li>You can skip any question that feels too difficult</li>
+                    <li>You can pause and return anytime</li>
+                    <li>Your information is encrypted and secure</li>
+                    <li>You control what you share</li>
+                </ul>
+            </div>
+            
+            <h3 style="margin: 30px 0 15px 0; color: #5f27cd;">Report Progress:</h3>
+            <div class="field-list" id="fieldList">
+                <!-- Fields will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const reportId = {{ report.id }};
+        const fieldNames = [
+            'is_anonymous', 'incident_type', 'incident_date', 'incident_time',
+            'incident_location', 'incident_description', 'survivor_age_range',
+            'survivor_gender', 'perpetrator_description', 'witnesses_present',
+            'immediate_safety_concern', 'medical_attention_needed', 
+            'police_contacted', 'support_requested', 'additional_information'
+        ];
+        
+        const fieldLabels = {
+            'is_anonymous': 'Anonymous Report',
+            'incident_type': 'Type of Incident',
+            'incident_date': 'Date of Incident',
+            'incident_time': 'Time of Incident',
+            'incident_location': 'Location',
+            'incident_description': 'What Happened',
+            'survivor_age_range': 'Survivor Age Range',
+            'survivor_gender': 'Survivor Gender',
+            'perpetrator_description': 'Perpetrator Information',
+            'witnesses_present': 'Witnesses',
+            'immediate_safety_concern': 'Safety Status',
+            'medical_attention_needed': 'Medical Needs',
+            'police_contacted': 'Police Contact',
+            'support_requested': 'Support Needed',
+            'additional_information': 'Additional Information'
+        };
+        
+        // Speech Recognition Setup
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+        
+        // Speech Synthesis Setup
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let currentVoice = null;
+        
+        // State variables
+        let sessionId = null;
+        let currentField = null;
+        let currentPrompt = '';
+        let isListening = false;
+        
+        // DOM Elements
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const repeatBtn = document.getElementById('repeatBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const statusCard = document.getElementById('statusCard');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusText = document.getElementById('statusText');
+        const promptText = document.getElementById('promptText');
+        const transcriptText = document.getElementById('transcriptText');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const fieldList = document.getElementById('fieldList');
+        
+        // Load calm, empathetic voice
+        function loadVoices() {
+            voices = synth.getVoices();
+            
+            // Prefer calm female voices for trauma-informed approach
+            const preferredVoices = [
+                'Google US English Female',
+                'Microsoft Zira',
+                'Samantha',
+                'Karen',
+                'Victoria',
+                'Fiona'
+            ];
+            
+            for (let preferred of preferredVoices) {
+                const voice = voices.find(v => v.name.includes(preferred));
+                if (voice) {
+                    currentVoice = voice;
+                    return;
+                }
+            }
+            
+            // Fallback
+            currentVoice = voices.find(v => 
+                v.lang.startsWith('en') && v.name.toLowerCase().includes('female')
+            ) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+        }
+        
+        loadVoices();
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = loadVoices;
+        }
+        
+        // Initialize field list
+        function initializeFieldList() {
+            fieldList.innerHTML = '';
+            fieldNames.forEach(field => {
+                const fieldItem = document.createElement('div');
+                fieldItem.className = 'field-item';
+                fieldItem.id = `field-${field}`;
+                fieldItem.innerHTML = `
+                    <div class="field-name">${fieldLabels[field]}</div>
+                    <div class="field-status">⏳ Pending</div>
+                `;
+                fieldList.appendChild(fieldItem);
+            });
+        }
+        
+        // Speak with extra calm, gentle voice
+        function speakCalmly(text, onEnd) {
+            synth.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            if (currentVoice) {
+                utterance.voice = currentVoice;
+            }
+            
+            // Extra calm settings for trauma-informed approach
+            utterance.rate = 0.8;  // Slower
+            utterance.pitch = 0.95; // Slightly lower pitch
+            utterance.volume = 0.85; // Softer
+            
+            utterance.onstart = () => {
+                updateStatus('speaking', '🔊 Speaking...', text);
+            };
+            
+            utterance.onend = () => {
+                if (onEnd) onEnd();
+            };
+            
+            utterance.onerror = (event) => {
+                console.error('Speech error:', event);
+                if (onEnd) onEnd();
+            };
+            
+            synth.speak(utterance);
+        }
+        
+        // Update status display
+        function updateStatus(type, statusMsg, promptMsg) {
+            statusCard.className = `status-card ${type}`;
+            statusText.textContent = statusMsg;
+            if (promptMsg) promptText.textContent = promptMsg;
+            
+            const icons = {
+                'ready': '🎤',
+                'listening': '👂',
+                'speaking': '🔊',
+                'processing': '⚙️',
+                'completed': '✅'
+            };
+            statusIcon.textContent = icons[type] || '🎤';
+        }
+        
+        // Start voice session
+        async function startSession() {
+            try {
+                const response = await fetch(`/reports/${reportId}/start-session/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    sessionId = data.session_id;
+                    currentField = data.next_field;
+                    currentPrompt = data.prompt;
+                    
+                    updateProgress(data.completion);
+                    updateFieldStatus(currentField, 'current');
+                    
+                    // Add small pause before speaking
+                    setTimeout(() => {
+                        speakCalmly(currentPrompt, () => {
+                            startListening();
+                        });
+                    }, 500);
+                } else {
+                    alert('Error starting session: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to start session. Please try again.');
+            }
+        }
+        
+        // Start listening
+        function startListening() {
+            if (isListening) return;
+            
+            try {
+                recognition.start();
+                isListening = true;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                repeatBtn.disabled = false;
+                updateStatus('listening', '👂 Listening...', 'Please speak your response. Take your time.');
+                transcriptText.textContent = 'Listening...';
+            } catch (error) {
+                console.error('Recognition error:', error);
+            }
+        }
+        
+        // Stop listening
+        function stopListening() {
+            recognition.stop();
+            isListening = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+        }
+        
+        // Handle recognition results
+        recognition.onresult = (event) => {
+            let interimTranscript = '';
+            let finalTranscript = '';
+            
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+            
+            transcriptText.textContent = finalTranscript || interimTranscript || 'Listening...';
+            transcriptText.style.color = finalTranscript ? '#333' : '#999';
+            
+            if (finalTranscript) {
+                processResponse(finalTranscript);
+            }
+        };
+        
+        recognition.onerror = (event) => {
+            console.error('Recognition error:', event.error);
+            isListening = false;
+            
+            let message = 'Something went wrong. Would you like to try again?';
+            if (event.error === 'no-speech') {
+                message = "I didn't hear anything. That's okay. When you're ready, we can try again.";
+            } else if (event.error === 'not-allowed') {
+                message = 'I need microphone access to hear you. Please allow microphone access in your browser settings.';
+            }
+            
+            speakCalmly(message, () => {
+                updateStatus('ready', 'Ready when you are', currentPrompt);
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            });
+        };
+        
+        recognition.onend = () => {
+            isListening = false;
+            if (stopBtn.disabled === false) {
+                stopBtn.disabled = true;
+                startBtn.disabled = false;
+            }
+        };
+        
+        // Process user response
+        async function processResponse(responseText) {
+            updateStatus('processing', '⚙️ Recording...', 'Saving your response securely...');
+            
+            try {
+                const response = await fetch(`/reports/${reportId}/save-input/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        field_name: currentField,
+                        user_response: responseText,
+                        session_id: sessionId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateFieldStatus(data.field_saved, 'completed');
+                    updateProgress(data.completion);
+                    
+                    // Gentle acknowledgment
+                    const ack = "Thank you for sharing that. I've recorded your response.";
+                    
+                    if (data.is_complete) {
+                        speakCalmly(ack + " " + data.completion_message, () => {
+                            updateStatus('completed', '✅ Report Submitted', 'Thank you for your courage. Support services will be contacted based on the urgency.');
+                            startBtn.disabled = true;
+                            stopBtn.disabled = true;
+                            repeatBtn.disabled = true;
+                        });
+                    } else {
+                        currentField = data.next_field;
+                        currentPrompt = data.next_prompt;
+                        updateFieldStatus(currentField, 'current');
+                        
+                        // Pause before next question
+                        setTimeout(() => {
+                            speakCalmly(ack + " " + currentPrompt, () => {
+                                startListening();
+                            });
+                        }, 1500);
+                    }
+                } else {
+                    speakCalmly("I'm sorry, there was an error saving your response. Let's try that again.", () => {
+                        updateStatus('ready', 'Ready to continue', currentPrompt);
+                        startBtn.disabled = false;
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                speakCalmly("I'm sorry, something went wrong. Please try again when you're ready.", () => {
+                    updateStatus('ready', 'Ready to continue', currentPrompt);
+                    startBtn.disabled = false;
+                });
+            }
+        }
+        
+        // Update progress bar
+        function updateProgress(percentage) {
+            progressFill.style.width = percentage + '%';
+            progressText.textContent = percentage + '%';
+        }
+        
+        // Update field status
+        function updateFieldStatus(fieldName, status) {
+            document.querySelectorAll('.field-item').forEach(item => {
+                item.classList.remove('current');
+            });
+            
+            const fieldElement = document.getElementById(`field-${fieldName}`);
+            if (fieldElement) {
+                const statusElement = fieldElement.querySelector('.field-status');
+                
+                if (status === 'completed') {
+                    fieldElement.classList.add('completed');
+                    fieldElement.classList.remove('current');
+                    statusElement.textContent = '✓ Completed';
+                } else if (status === 'current') {
+                    fieldElement.classList.add('current');
+                    statusElement.textContent = '▶ Current';
+                }
+            }
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', () => {
+            if (!sessionId) {
+                startSession();
+            } else {
+                startListening();
+            }
+        });
+        
+        stopBtn.addEventListener('click', () => {
+            stopListening();
+        });
+        
+        repeatBtn.addEventListener('click', () => {
+            if (currentPrompt) {
+                speakCalmly(currentPrompt, () => {
+                    startListening();
+                });
+            }
+        });
+        
+        pauseBtn.addEventListener('click', () => {
+            if (confirm('Your progress has been saved. You can return anytime to continue. Exit now?')) {
+                window.location.href = '/reports/';
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                if (!startBtn.disabled) {
+                    startBtn.click();
+                } else if (!stopBtn.disabled) {
+                    stopBtn.click();
+                }
+            }
+        });
+        
+        // Initialize
+        initializeFieldList();
+        
+        // Load existing progress
+        async function loadProgress() {
+            try {
+                const response = await fetch(`/reports/${reportId}/status/`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateProgress(data.completion);
+                    
+                    if (data.fields_completed) {
+                        data.fields_completed.forEach(field => {
+                            updateFieldStatus(field, 'completed');
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading progress:', error);
+            }
+        }
+        
+        loadProgress();
+        
+        // Input Method Selection
+        const voiceBtn = document.getElementById('voiceBtn');
+        const manualBtn = document.getElementById('manualBtn');
+        const inputMethodSelection = document.getElementById('inputMethodSelection');
+        const voiceInterface = document.getElementById('voiceInterface');
+
+        // Set input method and switch interface
+        async function setInputMethod(method) {
+            try {
+                const response = await fetch(`/reports/${reportId}/set-input-method/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input_method: method })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Hide selection and show appropriate interface
+                    inputMethodSelection.style.display = 'none';
+
+                    if (method === 'voice') {
+                        voiceInterface.style.display = 'block';
+                        // Load existing progress for voice interface
+                        loadProgress();
+                    } else if (method === 'manual') {
+                        // Redirect to manual input interface (you can create a separate template for this)
+                        window.location.href = `/reports/${reportId}/manual/`;
+                    }
+                } else {
+                    alert('Error setting input method: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to set input method. Please try again.');
+            }
+        }
+
+        // Event listeners for input method buttons
+        voiceBtn.addEventListener('click', () => {
+            setInputMethod('voice');
+        });
+
+        manualBtn.addEventListener('click', () => {
+            setInputMethod('manual');
+        });
+
+        console.log('%c🛡️ GBV Report System Ready', 'font-size: 18px; color: #5f27cd; font-weight: bold;');
+        console.log('Your privacy and safety are protected');
+    </script>
+</body>
+</html>

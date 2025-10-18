@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GBV Report #{{ report.id }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #5f27cd 0%, #341f97 100%);
+            color: white;
+            padding: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .header-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            font-size: 0.95em;
+        }
+        
+        .confidential-banner {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 2px solid #ffc107;
+        }
+        
+        .urgency-banner {
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .urgency-critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .urgency-high {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .actions {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-back {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-edit {
+            background: #5f27cd;
+            color: white;
+        }
+        
+        .btn-print {
+            background: #3498db;
+            color: white;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .report-section {
+            margin-bottom: 35px;
+            padding-bottom: 35px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .report-section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            color: #5f27cd;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .section-content {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.05em;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .empty-field {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .metadata-item {
+            padding: 10px;
+        }
+        
+        .metadata-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .metadata-value {
+            color: #333;
+            font-size: 1em;
+        }
+        
+        @media print {
+            .actions, .btn {
+                display: none;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ GBV Incident Report #{{ report.id }}</h1>
+            <div class="header-meta">
+                <span>📅 {{ report.created_at|date:"F d, Y - g:i A" }}</span>
+                <span class="status-badge" style="background: rgba(255,255,255,0.2);">
+                    {{ report.get_status_display }}
+                </span>
+                {% if report.is_anonymous %}
+                <span>👤 Anonymous Report</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="confidential-banner">
+            🔒 CONFIDENTIAL DOCUMENT - Handle with Care
+        </div>
+        
+        {% if report.urgency_level == 'critical' %}
+        <div class="urgency-banner urgency-critical">
+            ⚠️ CRITICAL URGENCY - Immediate Action Required
+        </div>
+        {% elif report.urgency_level == 'high' %}
+        <div class="urgency-banner urgency-high">
+            ⚡ HIGH URGENCY - Prompt Attention Needed
+        </div>
+        {% endif %}
+        
+        <div class="actions">
+            <a href="{% url 'report_list' %}" class="btn btn-back">← Back to Reports</a>
+            <a href="{% url 'voice_report' report.id %}" class="btn btn-edit">✏️ Edit with Voice</a>
+            <button onclick="window.print()" class="btn btn-print">🖨️ Print</button>
+        </div>
+        
+        <div class="content">
+            <div class="metadata-grid">
+                <div class="metadata-item">
+                    <div class="metadata-label">Incident Type</div>
+                    <div class="metadata-value">{{ report.get_incident_type_display|default:"Not specified" }}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Date of Incident</div>
+                    <div class="metadata-value">{{ report.incident_date|date:"F d, Y"|default:"Not specified" }}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Time of Incident</div>
+                    <div class="metadata-value">{{ report.incident_time|time:"g:i A"|default:"Not specified" }}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Urgency Level</div>
+                    <div class="metadata-value">{{ report.get_urgency_level_display }}</div>
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Location of Incident</div>
+                <div class="section-content">
+                    {{ report.incident_location|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">What Happened</div>
+                <div class="section-content">
+                    {{ report.incident_description|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Survivor Information</div>
+                <div class="section-content">
+                    <p><strong>Age Range:</strong> {{ report.survivor_age_range|default:"Not specified" }}</p>
+                    <p><strong>Gender:</strong> {{ report.survivor_gender|default:"Not specified" }}</p>
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Perpetrator Description</div>
+                <div class="section-content">
+                    {{ report.perpetrator_description|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Witnesses</div>
+                <div class="section-content">
+                    {{ report.witnesses_present|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Current Safety Status</div>
+                <div class="section-content">
+                    {{ report.immediate_safety_concern|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Medical Attention Needed</div>
+                <div class="section-content">
+                    {{ report.medical_attention_needed|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Police Contact Status</div>
+                <div class="section-content">
+                    {{ report.police_contacted|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Support Requested</div>
+                <div class="section-content">
+                    {{ report.support_requested|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="section-title">Additional Information</div>
+                <div class="section-content">
+                    {{ report.additional_information|default:"<span class='empty-field'>Not provided</span>"|safe }}
+                </div>
+            </div>
+            
+            {% if not report.is_anonymous and report.reporter_name %}
+            <div class="report-section">
+                <div class="section-title">Reporter Information</div>
+                <div class="section-content">
+                    <p><strong>Name:</strong> {{ report.reporter_name }}</p>
+                    {% if report.reporter_contact %}
+                    <p><strong>Contact:</strong> {{ report.reporter_contact }}</p>
+                    {% endif %}
+                    {% if report.reporter_relationship %}
+                    <p><strong>Relationship:</strong> {{ report.reporter_relationship }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #e9ecef; color: #666; font-size: 0.9em;">
+                <p><strong>Report Created:</strong> {{ report.created_at|date:"F d, Y g:i A" }}</p>
+                <p><strong>Last Updated:</strong> {{ report.updated_at|date:"F d, Y g:i A" }}</p>
+                {% if report.submitted_at %}
+                <p><strong>Submitted:</strong> {{ report.submitted_at|date:"F d, Y g:i A" }}</p>
+                {% endif %}
+                <p><strong>Report ID:</strong> #{{ report.id }}</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
